@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>DEAL App v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0D1B4B;
+  --navy-deep: #08112E;
+  --orange: #F5A623;
+  --orange-light: #FFB940;
+  --white: #FFFFFF;
+  --gray-bg: #F4F6FB;
+  --gray-mid: #8898AA;
+  --text-dark: #1A2340;
+  --green: #38a169;
+  --red: #E53E3E;
+  --font-display: 'Barlow Condensed', sans-serif;
+  --font-body: 'Barlow', sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  font-family: var(--font-body);
+  background: #0d1117;
+  display: flex; justify-content: center; align-items: center; min-height: 100vh;
+}
+.phone-shell {
+  width: 390px; height: 844px;
+  background: var(--white); border-radius: 48px; overflow: hidden;
+  position: relative; box-shadow: 0 40px 100px rgba(0,0,0,0.7), inset 0 0 0 2px rgba(255,255,255,0.08);
+  display: flex; flex-direction: column;
+}
+.status-bar {
+  background: var(--navy); padding: 12px 28px 8px;
+  display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+}
+.status-time { color: white; font-size: 15px; font-weight: 600; }
+.status-icons { display: flex; gap: 6px; align-items: center; color: white; }
+.screen { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+.screen.active { display: flex; }
+.bottom-nav {
+  background: white; border-top: 1px solid #eee; padding: 8px 0 14px;
+  display: flex; flex-shrink: 0;
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  cursor: pointer; transition: all 0.2s;
+}
+.nav-icon-wrap { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
+.nav-icon-wrap svg { width: 22px; height: 22px; stroke: var(--gray-mid); transition: stroke 0.2s; }
+.nav-item.active .nav-icon-wrap svg { stroke: var(--orange); }
+.nav-label { font-size: 10px; color: var(--gray-mid); font-weight: 500; }
+.nav-item.active .nav-label { color: var(--orange); }
+.scroll-content {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.scroll-content::-webkit-scrollbar { display: none; }
+/* HOME */
+.home-header {
+  background: linear-gradient(135deg, var(--navy) 0%, #172352 100%);
+  padding: 20px 20px 28px; position: relative; overflow: hidden;
+}
+.home-header::before {
+  content: ''; position: absolute; top: -30px; right: -30px;
+  width: 180px; height: 180px; background: var(--orange); opacity: 0.06; border-radius: 50%;
+}
+.home-header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.greeting { color: white; font-size: 18px; font-weight: 600; }
+.greeting span { color: var(--orange); }
+.header-actions { display: flex; gap: 10px; align-items: center; }
+.header-btn {
+  width: 36px; height: 36px; background: rgba(255,255,255,0.12); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
+}
+.header-btn svg { width: 18px; height: 18px; stroke: white; }
+.badge {
+  position: absolute; top: -2px; right: -2px; width: 14px; height: 14px;
+  background: var(--red); border-radius: 50%; border: 2px solid var(--navy);
+  font-size: 8px; color: white; display: flex; align-items: center; justify-content: center;
+}
+.avatar-btn {
+  width: 36px; height: 36px; background: var(--orange); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 14px; font-weight: 700; color: white; font-family: var(--font-display);
+}
+.search-bar {
+  background: white; border-radius: 12px; padding: 11px 16px;
+  display: flex; align-items: center; gap: 10px; cursor: text;
+}
+.search-bar svg { width: 16px; height: 16px; stroke: var(--gray-mid); flex-shrink: 0; }
+.search-placeholder { color: var(--gray-mid); font-size: 14px; }
+.wallet-bar { display: flex; gap: 10px; margin-top: 14px; }
+.wallet-item {
+  flex: 1; background: rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 14px;
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+}
+.wallet-icon svg { width: 18px; height: 18px; stroke: var(--orange); }
+.wallet-val { color: white; font-size: 14px; font-weight: 600; }
+.wallet-sub { color: rgba(255,255,255,0.6); font-size: 11px; }
+.wallet-arrow svg { width: 14px; height: 14px; stroke: rgba(255,255,255,0.5); margin-left: auto; }
+.section { padding: 20px 20px 0; }
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.section-title { font-size: 18px; font-weight: 700; color: var(--text-dark); font-family: var(--font-display); letter-spacing: 0.02em; }
+.see-all { font-size: 13px; color: var(--orange); font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 3px; }
+.new-tag { background: var(--red); color: white; font-size: 9px; font-weight: 700; padding: 2px 5px; border-radius: 4px; margin-left: 4px; }
+/* SERVICE GRID */
+.service-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.svc-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; transition: transform 0.15s; }
+.svc-item:active { transform: scale(0.93); }
+.svc-icon-wrap {
+  width: 60px; height: 60px; background: var(--gray-bg); border-radius: 16px;
+  display: flex; align-items: center; justify-content: center; position: relative;
+}
+.svc-icon-wrap svg { width: 26px; height: 26px; stroke: var(--navy); stroke-width: 1.6; }
+.svc-item:hover .svc-icon-wrap { background: #ffefd4; }
+.svc-item:hover .svc-icon-wrap svg { stroke: var(--orange); }
+.svc-new { position: absolute; top: -4px; right: -4px; background: var(--red); color: white; font-size: 8px; font-weight: 700; padding: 2px 4px; border-radius: 4px; }
+.svc-name { font-size: 10.5px; text-align: center; color: var(--text-dark); font-weight: 500; line-height: 1.2; }
+/* BANNER */
+.banner-wrap { padding: 16px 20px 0; }
+.banner {
+  background: linear-gradient(135deg, var(--navy) 0%, #172352 100%);
+  border-radius: 16px; padding: 18px 16px; display: flex; align-items: center; gap: 12px;
+  overflow: hidden; position: relative;
+}
+.banner::after { content: ''; position: absolute; right: -20px; bottom: -20px; width: 100px; height: 100px; background: var(--orange); opacity: 0.08; border-radius: 50%; }
+.banner-icon svg { width: 44px; height: 44px; stroke: var(--orange); stroke-width: 1.4; }
+.banner-title { color: white; font-size: 14px; font-weight: 700; line-height: 1.3; }
+.banner-sub { color: rgba(255,255,255,0.65); font-size: 12px; margin-top: 2px; }
+.rewards-scroll { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.rewards-scroll::-webkit-scrollbar { display: none; }
+.reward-card { flex-shrink: 0; width: 130px; background: var(--gray-bg); border-radius: 14px; overflow: hidden; cursor: pointer; }
+.reward-img { width: 100%; height: 72px; background: linear-gradient(135deg, var(--navy) 0%, #2a3a7c 100%); display: flex; align-items: center; justify-content: center; }
+.reward-img svg { width: 30px; height: 30px; stroke: var(--orange); stroke-width: 1.5; }
+.reward-info { padding: 8px 10px; }
+.reward-off { font-size: 15px; font-weight: 700; color: var(--navy); font-family: var(--font-display); }
+.reward-brand { font-size: 11px; color: var(--gray-mid); }
+/* SUBHEADER */
+.sub-header {
+  background: var(--navy); padding: 16px 20px;
+  display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+}
+.back-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.back-btn svg { width: 22px; height: 22px; stroke: white; }
+.sub-title { color: white; font-size: 18px; font-weight: 700; font-family: var(--font-display); letter-spacing: 0.04em; }
+/* ALL SERVICES */
+.all-svc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 20px; }
+.all-svc-item {
+  background: var(--gray-bg); border-radius: 16px; padding: 16px 10px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  cursor: pointer; transition: all 0.15s; border: 2px solid transparent;
+}
+.all-svc-item:active { transform: scale(0.95); border-color: var(--orange); background: #fff8ed; }
+.all-svc-icon svg { width: 36px; height: 36px; stroke: var(--navy); stroke-width: 1.5; }
+.all-svc-item:hover .all-svc-icon svg { stroke: var(--orange); }
+.all-svc-name { font-size: 12px; text-align: center; color: var(--text-dark); font-weight: 600; line-height: 1.3; }
+.all-svc-count { font-size: 10px; color: var(--gray-mid); }
+/* CATEGORY SCREEN */
+.cat-hero {
+  background: linear-gradient(135deg, var(--navy) 0%, #172352 100%);
+  padding: 16px 20px 24px; flex-shrink: 0;
+}
+.cat-hero-icon { width: 52px; height: 52px; background: rgba(255,255,255,0.1); border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+.cat-hero-icon svg { width: 28px; height: 28px; stroke: var(--orange); stroke-width: 1.6; }
+.cat-desc { color: rgba(255,255,255,0.65); font-size: 13px; margin-top: 4px; }
+.job-list { padding: 16px 20px; }
+.job-item {
+  background: white; border: 1.5px solid #e8ecf4; border-radius: 14px;
+  padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: center;
+  gap: 12px; cursor: pointer; transition: all 0.15s;
+}
+.job-item:hover { border-color: var(--orange); background: #fff8ed; }
+.job-item-icon { width: 42px; height: 42px; background: var(--gray-bg); border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.job-item-icon svg { width: 20px; height: 20px; stroke: var(--navy); stroke-width: 1.75; }
+.job-item-text { flex: 1; }
+.job-item-name { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+.job-item-hint { font-size: 12px; color: var(--gray-mid); margin-top: 2px; }
+.job-item-price { font-size: 12px; font-weight: 700; color: var(--orange); font-family: var(--font-display); margin-top: 4px; }
+.job-item-arr svg { width: 16px; height: 16px; stroke: var(--gray-mid); }
+/* BOOKING */
+.booking-header { background: var(--navy); padding: 16px 20px 20px; flex-shrink: 0; }
+.booking-location {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.1); border-radius: 10px; padding: 10px 12px;
+  margin-top: 12px; cursor: pointer; transition: background 0.2s; border: 1.5px solid transparent;
+}
+.booking-location:hover { border-color: var(--orange); }
+.location-icon svg { width: 16px; height: 16px; stroke: var(--orange); }
+.location-text { flex: 1; }
+.location-name { color: white; font-size: 13px; font-weight: 600; }
+.location-addr { color: rgba(255,255,255,0.55); font-size: 11px; }
+.location-edit { color: var(--orange); font-size: 11px; font-weight: 600; }
+.booking-section { padding: 20px 20px 0; }
+.booking-section-title { font-size: 20px; font-weight: 700; color: var(--text-dark); font-family: var(--font-display); margin-bottom: 6px; }
+.booking-section-sub { font-size: 13px; color: var(--gray-mid); margin-bottom: 16px; }
+/* DURATION */
+.duration-options { display: flex; flex-direction: column; gap: 10px; }
+.duration-opt {
+  border: 1.5px solid #e8ecf4; border-radius: 12px; padding: 14px 16px;
+  cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: space-between;
+}
+.duration-opt.selected { border-color: var(--orange); background: #fff8ed; }
+.dur-title { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+.duration-opt.selected .dur-title { color: var(--orange); }
+.dur-sub { font-size: 12px; color: var(--gray-mid); margin-top: 2px; }
+.dur-price { font-size: 14px; font-weight: 700; color: var(--navy); font-family: var(--font-display); }
+.duration-opt.selected .dur-price { color: var(--orange); }
+/* PREMIUM */
+.premium-box {
+  border: 1.5px solid var(--orange); border-radius: 12px; padding: 14px 16px;
+  background: #fff8ed; display: flex; align-items: center; gap: 12px; cursor: pointer;
+}
+.premium-icon { width: 38px; height: 38px; background: rgba(245,166,35,0.15); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.premium-icon svg { width: 20px; height: 20px; stroke: var(--orange); }
+.premium-text { flex: 1; }
+.premium-title { font-size: 14px; font-weight: 700; color: var(--text-dark); }
+.premium-sub { font-size: 12px; color: var(--gray-mid); margin-top: 2px; }
+.included-row { background: #f0faf4; border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; margin-top: 10px; cursor: pointer; }
+.check-green svg { width: 16px; height: 16px; stroke: var(--green); }
+.included-text { flex: 1; font-size: 13px; color: var(--text-dark); font-weight: 500; }
+/* ADD-ONS */
+.addon-grid { display: flex; gap: 12px; }
+.addon-item {
+  flex: 1; border: 1.5px solid #e8ecf4; border-radius: 12px; padding: 14px 10px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  cursor: pointer; transition: all 0.15s;
+}
+.addon-item.selected { border-color: var(--orange); background: #fff8ed; }
+.addon-icon { width: 36px; height: 36px; background: var(--gray-bg); border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+.addon-icon svg { width: 18px; height: 18px; stroke: var(--navy); stroke-width: 1.75; }
+.addon-item.selected .addon-icon svg { stroke: var(--orange); }
+.addon-name { font-size: 12px; font-weight: 600; color: var(--text-dark); }
+.addon-cost { font-size: 11px; color: var(--orange); font-weight: 700; }
+/* TOGGLE ROW */
+.toggle-row {
+  border: 1.5px solid #e8ecf4; border-radius: 12px; padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px; margin-bottom: 10px; cursor: pointer;
+}
+.toggle-icon { width: 32px; height: 32px; background: var(--gray-bg); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.toggle-icon svg { width: 16px; height: 16px; stroke: var(--navy); }
+.toggle-label { flex: 1; font-size: 14px; font-weight: 500; color: var(--text-dark); }
+.toggle-switch {
+  width: 44px; height: 24px; background: #e2e8f0; border-radius: 12px;
+  position: relative; transition: background 0.2s; flex-shrink: 0;
+}
+.toggle-switch.on { background: var(--orange); }
+.toggle-knob {
+  position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+  background: white; border-radius: 50%; transition: left 0.2s;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+.toggle-switch.on .toggle-knob { left: 22px; }
+/* DATE PICKER */
+.date-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+.date-row::-webkit-scrollbar { display: none; }
+.date-pill {
+  flex-shrink: 0; width: 56px; border: 1.5px solid #e8ecf4; border-radius: 12px;
+  padding: 10px 6px; display: flex; flex-direction: column; align-items: center;
+  gap: 4px; cursor: pointer; transition: all 0.15s; position: relative;
+}
+.date-pill.selected { background: var(--orange); border-color: var(--orange); }
+.date-pill.peak { border-color: #ffd700; }
+.date-day { font-size: 11px; color: var(--gray-mid); font-weight: 500; }
+.date-pill.selected .date-day { color: rgba(255,255,255,0.85); }
+.date-num { font-size: 18px; font-weight: 700; color: var(--text-dark); font-family: var(--font-display); }
+.date-pill.selected .date-num { color: white; }
+.peak-dot { width: 6px; height: 6px; background: var(--orange); border-radius: 50%; }
+.date-pill.selected .peak-dot { background: white; }
+.date-legend { display: flex; gap: 16px; margin-bottom: 12px; }
+.legend-item2 { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gray-mid); }
+.green-dot { width: 8px; height: 8px; border-radius: 50%; background: #48bb78; flex-shrink: 0; }
+.orange-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); flex-shrink: 0; }
+/* TIME PICKER */
+.time-picker {
+  display: flex; align-items: center; border: 1.5px solid #e8ecf4; border-radius: 12px;
+  padding: 14px 16px; margin-top: 10px; cursor: pointer; transition: border-color 0.2s;
+}
+.time-picker:hover { border-color: var(--orange); }
+.time-icon { margin-right: 12px; }
+.time-icon svg { width: 18px; height: 18px; stroke: var(--gray-mid); }
+.time-label { font-size: 14px; color: var(--gray-mid); }
+.time-val { margin-left: auto; font-size: 22px; font-weight: 700; color: var(--text-dark); font-family: var(--font-display); letter-spacing: 0.04em; }
+/* PRICE BREAKDOWN */
+.price-breakdown {
+  background: var(--gray-bg); border-radius: 12px; padding: 14px 16px; margin-top: 16px;
+}
+.breakdown-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #eaecf0; }
+.breakdown-row:last-child { border-bottom: none; }
+.breakdown-key { font-size: 12px; color: var(--gray-mid); }
+.breakdown-val { font-size: 12px; font-weight: 600; color: var(--text-dark); }
+.breakdown-multiplier { font-size: 11px; color: var(--orange); font-weight: 700; }
+.breakdown-total-row { display: flex; justify-content: space-between; padding-top: 10px; margin-top: 5px; border-top: 1.5px solid #dde2ea; }
+.breakdown-total-key { font-size: 13px; font-weight: 700; color: var(--text-dark); }
+.breakdown-total-val { font-size: 16px; font-weight: 800; color: var(--orange); font-family: var(--font-display); }
+/* FOOTER BAR */
+.footer-bar { padding: 14px 20px 16px; background: white; border-top: 1px solid #eee; flex-shrink: 0; }
+.footer-bar-inner { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.total-label { font-size: 13px; color: var(--gray-mid); }
+.total-val { font-size: 20px; font-weight: 700; color: var(--orange); font-family: var(--font-display); }
+.btn-primary {
+  width: 100%; background: linear-gradient(135deg, #4CAF50 0%, #38a169 100%);
+  color: white; border: none; border-radius: 14px; padding: 15px; font-size: 16px;
+  font-weight: 700; cursor: pointer; letter-spacing: 0.02em; transition: opacity 0.2s;
+}
+.btn-primary:active { opacity: 0.85; }
+.btn-navy { background: linear-gradient(135deg, var(--navy) 0%, #172352 100%); }
+/* FORM */
+.form-field { margin-bottom: 16px; }
+.form-label { font-size: 13px; font-weight: 600; color: var(--text-dark); margin-bottom: 8px; display: block; }
+.form-input {
+  width: 100%; border: 1.5px solid #e8ecf4; border-radius: 10px; padding: 12px 14px;
+  font-size: 14px; font-family: var(--font-body); color: var(--text-dark); outline: none; transition: border-color 0.2s;
+}
+.form-input:focus { border-color: var(--orange); }
+.form-textarea { width: 100%; border: 1.5px solid #e8ecf4; border-radius: 10px; padding: 12px 14px; font-size: 14px; font-family: var(--font-body); color: var(--text-dark); outline: none; resize: none; height: 80px; transition: border-color 0.2s; }
+.form-textarea:focus { border-color: var(--orange); }
+/* CONFIRM */
+.confirm-summary { background: var(--gray-bg); margin: 16px 20px 0; border-radius: 14px; padding: 16px; }
+.confirm-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+.confirm-row:last-child { border-bottom: none; }
+.confirm-key { font-size: 13px; color: var(--gray-mid); }
+.confirm-val { font-size: 13px; font-weight: 600; color: var(--text-dark); text-align: right; max-width: 60%; }
+/* SUCCESS */
+.success-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 30px; text-align: center; flex: 1; }
+.success-icon { width: 80px; height: 80px; background: #e6f7ee; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+.success-icon svg { width: 40px; height: 40px; stroke: var(--green); }
+.success-title { font-size: 28px; font-weight: 800; color: var(--navy); font-family: var(--font-display); margin-bottom: 8px; }
+.success-sub { font-size: 14px; color: var(--gray-mid); line-height: 1.5; }
+/* ACTIVITY */
+.activity-tabs { display: flex; padding: 14px 20px 0; border-bottom: 1px solid #eee; }
+.act-tab { padding: 0 16px 12px; font-size: 14px; font-weight: 600; color: var(--gray-mid); cursor: pointer; position: relative; }
+.act-tab.active { color: var(--navy); }
+.act-tab.active::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2.5px; background: var(--orange); border-radius: 2px; }
+.activity-list { padding: 16px 20px; }
+.act-card { background: var(--gray-bg); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; cursor: pointer; transition: transform 0.15s; }
+.act-card:active { transform: scale(0.97); }
+.act-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.act-service { font-size: 15px; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 7px; }
+.act-service svg { width: 15px; height: 15px; stroke: var(--navy); }
+.act-status { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+.act-status.done { background: #d4edda; color: #155724; }
+.act-status.upcoming { background: #fff3cd; color: #856404; }
+.act-date { font-size: 12px; color: var(--gray-mid); display: flex; align-items: center; gap: 5px; }
+.act-date svg { width: 12px; height: 12px; stroke: var(--gray-mid); }
+.act-price { font-size: 14px; font-weight: 700; color: var(--orange); font-family: var(--font-display); margin-top: 8px; }
+/* ACCOUNT */
+.account-header { background: linear-gradient(135deg, var(--navy) 0%, #172352 100%); padding: 30px 20px 24px; text-align: center; }
+.account-avatar { width: 72px; height: 72px; background: var(--orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: white; font-family: var(--font-display); margin: 0 auto 12px; border: 3px solid rgba(255,255,255,0.3); }
+.account-name { color: white; font-size: 20px; font-weight: 700; font-family: var(--font-display); }
+.account-phone { color: rgba(255,255,255,0.6); font-size: 13px; margin-top: 2px; }
+.account-stats { display: flex; background: rgba(255,255,255,0.1); border-radius: 12px; margin-top: 16px; overflow: hidden; }
+.account-stat { flex: 1; padding: 12px; text-align: center; }
+.account-stat:not(:last-child) { border-right: 1px solid rgba(255,255,255,0.15); }
+.stat-val { color: var(--orange); font-size: 18px; font-weight: 700; font-family: var(--font-display); }
+.stat-lab { color: rgba(255,255,255,0.6); font-size: 11px; margin-top: 2px; }
+.menu-list { padding: 16px 20px; }
+.menu-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+.menu-item:last-child { border-bottom: none; }
+.menu-ico { width: 36px; height: 36px; background: var(--gray-bg); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.menu-ico svg { width: 18px; height: 18px; stroke: var(--navy); }
+.menu-ico.red svg { stroke: var(--red); }
+.menu-ico.orange svg { stroke: var(--orange); }
+.menu-text { flex: 1; font-size: 14px; font-weight: 500; color: var(--text-dark); }
+.menu-text.red { color: var(--red); }
+.menu-arr svg { width: 16px; height: 16px; stroke: var(--gray-mid); }
+/* MESSAGES */
+.msg-list { padding: 12px 16px; }
+.msg-item {
+  display: flex; align-items: center; gap: 12px; padding: 14px 12px; border-radius: 14px;
+  cursor: pointer; transition: background 0.15s; margin-bottom: 4px;
+}
+.msg-item:hover { background: var(--gray-bg); }
+.msg-avatar {
+  width: 50px; height: 50px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700;
+  font-family: var(--font-display); color: white; position: relative;
+}
+.msg-avatar.ai { background: linear-gradient(135deg, var(--navy), #2a3d8f); }
+.msg-avatar.user1 { background: linear-gradient(135deg, #38a169, #2d7a57); }
+.msg-avatar.user2 { background: linear-gradient(135deg, #805ad5, #553c9a); }
+.msg-avatar svg { width: 24px; height: 24px; stroke: white; }
+.online-dot { position: absolute; bottom: 2px; right: 2px; width: 12px; height: 12px; background: #38a169; border-radius: 50%; border: 2px solid white; }
+.msg-body { flex: 1; min-width: 0; }
+.msg-name { font-size: 14px; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 6px; }
+.pin-badge { font-size: 9px; background: var(--orange); color: white; padding: 2px 5px; border-radius: 4px; font-weight: 700; }
+.msg-preview { font-size: 13px; color: var(--gray-mid); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+.msg-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.msg-time { font-size: 11px; color: var(--gray-mid); }
+.msg-unread { width: 18px; height: 18px; background: var(--orange); border-radius: 50%; font-size: 10px; font-weight: 700; color: white; display: flex; align-items: center; justify-content: center; }
+.msg-divider { font-size: 11px; color: var(--gray-mid); font-weight: 600; padding: 12px 12px 6px; text-transform: uppercase; letter-spacing: 0.08em; }
+/* CHAT */
+.chat-header { background: var(--navy); padding: 16px 20px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.chat-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #2a3d8f, var(--navy)); display: flex; align-items: center; justify-content: center; }
+.chat-avatar svg { width: 20px; height: 20px; stroke: var(--orange); }
+.chat-info { flex: 1; }
+.chat-name { color: white; font-size: 15px; font-weight: 700; }
+.chat-status { color: rgba(255,255,255,0.6); font-size: 11px; display: flex; align-items: center; gap: 4px; }
+.online-dot-sm { width: 7px; height: 7px; background: #38a169; border-radius: 50%; }
+.chat-messages { flex: 1; overflow-y: auto; padding: 16px; scrollbar-width: none; }
+.chat-messages::-webkit-scrollbar { display: none; }
+.bubble-wrap { display: flex; gap: 8px; margin-bottom: 14px; }
+.bubble-wrap.user { flex-direction: row-reverse; }
+.bubble-avatar { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.bubble-avatar.ai-av { background: linear-gradient(135deg, var(--navy), #2a3d8f); }
+.bubble-avatar.ai-av svg { width: 16px; height: 16px; stroke: var(--orange); }
+.bubble-avatar.user-av { background: var(--orange); font-size: 12px; font-weight: 700; color: white; font-family: var(--font-display); }
+.bubble { max-width: 72%; padding: 10px 14px; border-radius: 16px; font-size: 13.5px; line-height: 1.5; color: var(--text-dark); }
+.bubble.ai { background: white; border: 1px solid #e8ecf4; border-bottom-left-radius: 4px; }
+.bubble.user { background: var(--navy); color: white; border-bottom-right-radius: 4px; }
+.bubble-time { font-size: 10px; color: var(--gray-mid); margin-top: 4px; }
+.bubble-wrap.user .bubble-time { text-align: right; }
+.service-card-bubble { background: white; border: 1.5px solid var(--orange); border-radius: 14px; padding: 14px 16px; margin-top: 8px; cursor: pointer; }
+.sc-title { font-size: 13px; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+.sc-detail { font-size: 12px; color: var(--gray-mid); margin-bottom: 10px; }
+.sc-price { font-size: 18px; font-weight: 800; color: var(--orange); font-family: var(--font-display); }
+.sc-btn { background: var(--orange); color: white; border: none; border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 10px; width: 100%; }
+.chat-input-bar { background: white; border-top: 1px solid #eee; padding: 10px 16px; display: flex; gap: 10px; align-items: center; flex-shrink: 0; }
+.chat-input { flex: 1; border: 1.5px solid #e8ecf4; border-radius: 24px; padding: 10px 16px; font-size: 14px; font-family: var(--font-body); outline: none; transition: border-color 0.2s; }
+.chat-input:focus { border-color: var(--orange); }
+.chat-send { width: 40px; height: 40px; background: var(--orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.chat-send svg { width: 18px; height: 18px; stroke: white; }
+/* MODALS */
+.modal-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 200; display: none; align-items: flex-end; }
+.modal-overlay.active { display: flex; }
+.modal-sheet { background: white; width: 100%; border-radius: 24px 24px 0 0; padding: 20px 20px 30px; max-height: 70%; animation: slideUp 0.3s ease; }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle { width: 40px; height: 4px; background: #e2e8f0; border-radius: 2px; margin: 0 auto 20px; }
+.modal-title { font-size: 20px; font-weight: 800; color: var(--text-dark); font-family: var(--font-display); margin-bottom: 16px; }
+.addr-option { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+.addr-option:last-child { border-bottom: none; }
+.addr-dot { width: 36px; height: 36px; background: var(--gray-bg); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.addr-dot svg { width: 18px; height: 18px; stroke: var(--navy); }
+.addr-name { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+.addr-detail { font-size: 12px; color: var(--gray-mid); margin-top: 2px; }
+.addr-check svg { width: 16px; height: 16px; stroke: var(--orange); }
+.time-modal-sheet { background: white; width: 100%; border-radius: 24px 24px 0 0; padding: 20px; animation: slideUp 0.3s ease; }
+.time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.time-slot { border: 1.5px solid #e8ecf4; border-radius: 10px; padding: 10px 6px; text-align: center; cursor: pointer; transition: all 0.15s; font-size: 14px; font-weight: 600; color: var(--text-dark); }
+.time-slot:hover { border-color: var(--orange); }
+.time-slot.selected { background: var(--orange); border-color: var(--orange); color: white; }
+.time-slot.peak { border-color: #ffd700; }
+.time-slot.disabled { opacity: 0.4; cursor: not-allowed; }
+/* COMMUNITY */
+.community-post { background: white; border: 1.5px solid #e8ecf4; border-radius: 16px; padding: 16px; margin-bottom: 12px; cursor: pointer; transition: border-color 0.15s; }
+.community-post:hover { border-color: var(--orange); }
+.post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.post-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--navy), #2a3d8f); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: white; font-family: var(--font-display); flex-shrink: 0; }
+.post-author { font-size: 14px; font-weight: 700; color: var(--text-dark); }
+.post-time { font-size: 11px; color: var(--gray-mid); }
+.post-type-badge { margin-left: auto; font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 700; }
+.post-type-badge.gig { background: #fff3cd; color: #856404; }
+.post-type-badge.showcase { background: #d4edda; color: #155724; }
+.post-content { font-size: 13px; color: var(--text-dark); line-height: 1.5; margin-bottom: 10px; }
+.post-footer { display: flex; align-items: center; gap: 14px; }
+.post-action { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--gray-mid); cursor: pointer; }
+.post-action svg { width: 14px; height: 14px; stroke: var(--gray-mid); }
+.post-tag { font-size: 11px; color: var(--orange); font-weight: 600; margin-left: auto; }
+</style>
+</head>
+<body>
+<div class="phone-shell">
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="white"/></svg>
+      <span style="font-size:12px;font-weight:600;color:white;">4G</span>
+      <svg width="24" height="13" viewBox="0 0 24 13" fill="none"><rect x="0.5" y="0.5" width="20" height="12" rx="2" stroke="white"/><rect x="2" y="2" width="15" height="9" rx="1" fill="white"/><path d="M22 4.5v3A2.5 2.5 0 0 0 22 4.5z" stroke="white"/></svg>
+    </div>
+  </div>
+
+  <!-- ═══ HOME ═══ -->
+  <div class="screen active" id="screen-home">
+    <div class="scroll-content">
+      <div class="home-header">
+        <div class="home-header-top">
+          <div class="greeting">Xin chào <span>Tâm Lê</span></div>
+          <div class="header-actions">
+            <div class="header-btn" onclick="showScreen('screen-messages')">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <div class="badge">2</div>
+            </div>
+            <div class="avatar-btn">TL</div>
+          </div>
+        </div>
+        <div class="search-bar" onclick="showScreen('screen-all-services')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <span class="search-placeholder">Bạn cần tìm gì hôm nay?</span>
+        </div>
+        <div class="wallet-bar">
+          <div class="wallet-item">
+            <span class="wallet-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5"/><line x1="12" y1="22" x2="12" y2="15.5"/><polyline points="22 8.5 12 15.5 2 8.5"/></svg></span>
+            <div><div class="wallet-val">0 đ</div><div class="wallet-sub">Số dư</div></div>
+            <span class="wallet-arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </div>
+          <div class="wallet-item">
+            <span class="wallet-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+            <div><div class="wallet-val">111 DPoints</div><div class="wallet-sub">Chớp "Deal"</div></div>
+            <span class="wallet-arrow"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">Dịch Vụ</div>
+          <div class="see-all" onclick="showScreen('screen-all-services')">Xem tất cả <span class="new-tag">NEW</span></div>
+        </div>
+        <div class="service-grid" id="homeServiceGrid"></div>
+      </div>
+
+      <div class="banner-wrap">
+        <div class="banner">
+          <div class="banner-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg></div>
+          <div class="banner-text">
+            <div class="banner-title">Chăm sóc tại nhà chuẩn y khoa</div>
+            <div class="banner-sub">Đặt ngay – Có mặt trong 60 phút</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" style="padding-bottom:24px;">
+        <div class="section-header">
+          <div class="section-title">Chớp "Deal"</div>
+          <div class="see-all">Tất cả ›</div>
+        </div>
+        <div class="rewards-scroll">
+          <div class="reward-card"><div class="reward-img"><svg viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div><div class="reward-info"><div class="reward-off">20% OFF</div><div class="reward-brand">MyStorage</div></div></div>
+          <div class="reward-card"><div class="reward-img" style="background:linear-gradient(135deg,#1a1a2e,#16213e)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="1.5" stroke-linecap="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div><div class="reward-info"><div class="reward-off">20% OFF</div><div class="reward-brand">Moovtek</div></div></div>
+          <div class="reward-card"><div class="reward-img" style="background:linear-gradient(135deg,#0f3460,#533483)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="1.5" stroke-linecap="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div><div class="reward-info"><div class="reward-off">100K</div><div class="reward-brand">MVU.com</div></div></div>
+          <div class="reward-card"><div class="reward-img" style="background:linear-gradient(135deg,#e94560,#0f3460)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="1.5" stroke-linecap="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></div><div class="reward-info"><div class="reward-off">1 Free</div><div class="reward-brand">Highlands</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item active" onclick="switchNav(this);showScreen('screen-home')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><span class="nav-label">Trang chủ</span></div>
+      <div class="nav-item" onclick="switchNav(this);showScreen('screen-activity')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></div><span class="nav-label">Hoạt động</span></div>
+      <div class="nav-item" onclick="switchNav(this);showScreen('screen-community')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="nav-label">Cộng đồng</span></div>
+      <div class="nav-item" onclick="switchNav(this);showScreen('screen-account')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span class="nav-label">Tài khoản</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ ALL SERVICES ═══ -->
+  <div class="screen" id="screen-all-services">
+    <div class="sub-header">
+      <div class="back-btn" onclick="showScreen('screen-home')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></div>
+      <div class="sub-title">TẤT CẢ DỊCH VỤ</div>
+    </div>
+    <div class="scroll-content">
+      <div class="all-svc-grid" id="allSvcGrid"></div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="showScreen('screen-home')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><span class="nav-label">Trang chủ</span></div>
+      <div class="nav-item" onclick="showScreen('screen-activity')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></div><span class="nav-label">Hoạt động</span></div>
+      <div class="nav-item" onclick="showScreen('screen-community')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="nav-label">Cộng đồng</span></div>
+      <div class="nav-item" onclick="showScreen('screen-account')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span class="nav-label">Tài khoản</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ CATEGORY DETAIL ═══ -->
+  <div class="screen" id="screen-category">
+    <div class="cat-hero">
+      <div class="sub-header" style="background:transparent;padding:0;margin-bottom:12px;">
+        <div class="back-btn" onclick="goBackFromCategory()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></div>
+        <div class="sub-title" id="catTitle">KHÔNG GIAN & ĐỜI SỐNG</div>
+        <div class="back-btn" onclick="showScreen('screen-home')" style="margin-left:auto;" title="Về trang chủ"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="cat-hero-icon" id="catHeroIcon"></div>
+        <div class="cat-desc" id="catDesc">Các công việc liên quan đến nhà ở và sinh hoạt hàng ngày</div>
+      </div>
+    </div>
+    <div class="scroll-content">
+      <div class="job-list" id="jobList"></div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="showScreen('screen-home')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><span class="nav-label">Trang chủ</span></div>
+      <div class="nav-item" onclick="showScreen('screen-activity')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></div><span class="nav-label">Hoạt động</span></div>
+      <div class="nav-item" onclick="showScreen('screen-community')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="nav-label">Cộng đồng</span></div>
+      <div class="nav-item" onclick="showScreen('screen-account')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span class="nav-label">Tài khoản</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ BOOKING - CLEANING ═══ -->
+  <div class="screen" id="screen-booking-cleaning">
+    <div class="booking-header">
+      <div class="sub-header" style="background:transparent;padding:0;margin-bottom:10px;">
+        <div class="back-btn" onclick="showScreen('screen-category')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></div>
+        <div class="sub-title" id="cleaningTitle">DỌN DẸP NHÀ</div>
+        <div style="width:32px;"></div>
+      </div>
+      <div class="booking-location" onclick="openAddressModal()">
+        <span class="location-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+        <div class="location-text"><div class="location-name" id="selectedAddr">RMIT University</div><div class="location-addr" id="selectedAddrDetail">702 Nguyễn Văn Linh, Quận 7, TP. HCM</div></div>
+        <span class="location-edit">Đổi</span>
+      </div>
+    </div>
+    <div class="scroll-content">
+      <div class="booking-section">
+        <div class="booking-section-title">Thời lượng</div>
+        <div class="booking-section-sub">Diện tích cần dọn để chọn phương án phù hợp.</div>
+        <div class="duration-options">
+          <div class="duration-opt" onclick="selectDuration(this,'2h',2)"><div><div class="dur-title">2 giờ</div><div class="dur-sub">Tối đa 55m² · 2 phòng</div></div><div class="dur-price">140,000đ</div></div>
+          <div class="duration-opt selected" onclick="selectDuration(this,'3h',3)"><div><div class="dur-title">3 giờ</div><div class="dur-sub">Tối đa 85m² · 3 phòng</div></div><div class="dur-price">196,000đ</div></div>
+          <div class="duration-opt" onclick="selectDuration(this,'4h',4)"><div><div class="dur-title">4 giờ</div><div class="dur-sub">Tối đa 105m² · 4 phòng</div></div><div class="dur-price">238,000đ</div></div>
+        </div>
+        <p style="font-size:12px;color:var(--gray-mid);margin-top:10px;line-height:1.5;">*Nếu muốn đặt nhiều hơn, vui lòng chọn <span style="color:var(--orange);font-weight:600;">Tổng Vệ Sinh.</span></p>
+      </div>
+
+      <div class="booking-section" style="padding-top:18px;">
+        <div class="booking-section-title">Dịch vụ Premium</div>
+        <div class="premium-box" onclick="togglePremium()">
+          <div class="premium-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg></div>
+          <div class="premium-text"><div class="premium-title">Tasker Premium</div><div class="premium-sub">Được chọn lọc kỹ · Cam kết chất lượng (+20%)</div></div>
+          <div class="toggle-switch" id="premiumToggle"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="included-row">
+          <span class="check-green"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+          <span class="included-text">Bao gồm bộ dụng cụ vệ sinh chuyên dụng</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8898AA" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+
+      <div class="booking-section" style="padding-top:18px;">
+        <div class="booking-section-title">Dịch vụ thêm</div>
+        <div class="booking-section-sub">Tuỳ chọn bổ sung, tính thêm phí.</div>
+        <div class="addon-grid">
+          <div class="addon-item" onclick="toggleAddon(this,'cooking',50000)">
+            <div class="addon-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg></div>
+            <span class="addon-name">Nấu ăn</span><span class="addon-cost">+50k</span>
+          </div>
+          <div class="addon-item" onclick="toggleAddon(this,'ironing',30000)">
+            <div class="addon-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 0 9 9 9 9 0 0 0 9-9H3z"/><path d="M11.5 3a7 7 0 0 1 7 7h-7z"/><circle cx="12" cy="7" r="1" fill="currentColor"/></svg></div>
+            <span class="addon-name">Ủi đồ</span><span class="addon-cost">+30k</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="booking-section" style="padding-top:18px;">
+        <div class="booking-section-title">Tuỳ chọn</div>
+        <div style="margin-top:12px;">
+          <div class="toggle-row" onclick="toggleBookingOption('petToggle','pet',20000)">
+            <div class="toggle-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="20" cy="13" r="2"/><circle cx="4" cy="13" r="2"/><path d="M11 16c0 3.87-2 6-4 8 2-1 5.34-2 6-5 .66 3 4 4 6 5-2-2-4-4.13-4-8a5 5 0 0 0-4 0z"/></svg></div>
+            <span class="toggle-label">Nhà có vật nuôi (+20k)</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8898AA" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div class="toggle-switch" id="petToggle"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="toggle-row" onclick="toggleSwitch('taskerToggle')">
+            <div class="toggle-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg></div>
+            <span class="toggle-label">Tự chọn Tasker</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8898AA" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div class="toggle-switch" id="taskerToggle"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="toggle-row" onclick="toggleSwitch('favoriteToggle')" style="margin-bottom:0;">
+            <div class="toggle-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+            <span class="toggle-label">Ưu tiên Tasker yêu thích</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8898AA" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div class="toggle-switch on" id="favoriteToggle"><div class="toggle-knob"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="booking-section" style="padding-top:18px;">
+        <div class="booking-section-title">Chọn thời gian</div>
+        <div class="date-legend" style="margin-top:10px;">
+          <div class="legend-item2"><span class="green-dot"></span>Hôm nay</div>
+          <div class="legend-item2"><span class="orange-dot"></span>Ngày cao điểm (+30%)</div>
+        </div>
+        <div class="date-row" id="cleaningDateRow"></div>
+        <div class="time-picker" onclick="openTimePicker('cleaning')">
+          <span class="time-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+          <span class="time-label">Chọn giờ làm</span>
+          <span class="time-val" id="cleaningTimeVal">14:00</span>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="toggle-row" onclick="toggleSwitch('weeklyToggle')" style="margin-bottom:0;">
+            <div class="toggle-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+            <span class="toggle-label">Lặp lại hàng tuần</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8898AA" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div class="toggle-switch" id="weeklyToggle"><div class="toggle-knob"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="booking-section" style="padding-top:18px;padding-bottom:20px;">
+        <div class="booking-section-title">Chi tiết giá</div>
+        <div class="price-breakdown" id="priceBreakdown"></div>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <div class="footer-bar-inner"><span class="total-label">Tổng tiền</span><span class="total-val" id="cleaningTotal">196,000 đ</span></div>
+      <button class="btn-primary" onclick="showScreen('screen-confirm')">Tiếp theo</button>
+    </div>
+  </div>
+
+  <!-- ═══ BOOKING - REPAIR ═══ -->
+  <div class="screen" id="screen-booking-repair">
+    <div class="booking-header">
+      <div class="sub-header" style="background:transparent;padding:0;margin-bottom:10px;">
+        <div class="back-btn" onclick="showScreen('screen-category')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></div>
+        <div class="sub-title" id="repairTitle">ĐẶT LỊCH</div>
+        <div style="width:32px;"></div>
+      </div>
+      <div class="booking-location" onclick="openAddressModal()">
+        <span class="location-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+        <div class="location-text"><div class="location-name">RMIT University</div><div class="location-addr">702 Nguyễn Văn Linh, Quận 7, TP. HCM</div></div>
+        <span class="location-edit">Đổi</span>
+      </div>
+    </div>
+    <div class="scroll-content">
+      <div style="padding:20px;">
+        <div class="booking-section-title" id="repairJobName" style="margin-bottom:6px;">Mô tả công việc</div>
+        <div class="booking-section-sub" id="repairJobHint" style="margin-bottom:16px;">Mô tả chi tiết để Tasker chuẩn bị tốt nhất</div>
+        <div class="form-field">
+          <label class="form-label">Mô tả vấn đề *</label>
+          <textarea class="form-textarea" placeholder="Ví dụ: Ống nước bị rò rỉ tại nhà bếp, cần sửa gấp..."></textarea>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Mức độ khẩn cấp</label>
+          <div class="duration-options">
+            <div class="duration-opt selected" onclick="selectRepairUrgency(this,'normal')"><div><div class="dur-title">Bình thường</div><div class="dur-sub">Đặt trước 1-2 ngày · x1.0</div></div><div class="dur-price" style="color:var(--green)">Tiêu chuẩn</div></div>
+            <div class="duration-opt" onclick="selectRepairUrgency(this,'sameday')"><div><div class="dur-title">Trong ngày</div><div class="dur-sub">Xử lý trong 4-8h · +20%</div></div><div class="dur-price">x1.2</div></div>
+            <div class="duration-opt" onclick="selectRepairUrgency(this,'urgent')"><div><div class="dur-title">Khẩn cấp</div><div class="dur-sub">Cần ngay trong 1-2h · +50%</div></div><div class="dur-price">x1.5</div></div>
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Hình ảnh (tuỳ chọn)</label>
+          <div style="border:2px dashed #e8ecf4;border-radius:12px;padding:20px;text-align:center;cursor:pointer;">
+            <div style="display:flex;justify-content:center;margin-bottom:6px;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8898AA" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 0 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+            <div style="font-size:13px;color:var(--gray-mid);">Thêm ảnh để mô tả rõ hơn</div>
+          </div>
+        </div>
+        <label class="form-label">Chọn thời gian</label>
+        <div class="date-row" id="repairDateRow" style="margin-bottom:10px;"></div>
+        <div class="time-picker" onclick="openTimePicker('repair')">
+          <span class="time-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+          <span class="time-label">Chọn giờ</span>
+          <span class="time-val" id="repairTimeVal">08:00</span>
+        </div>
+        <div style="margin-top:16px;">
+          <div class="toggle-row" onclick="toggleSwitch('repairTaskerToggle')" style="margin-bottom:0;">
+            <div class="toggle-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg></div>
+            <span class="toggle-label">Tự chọn Tasker</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8898AA" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div class="toggle-switch" id="repairTaskerToggle"><div class="toggle-knob"></div></div>
+          </div>
+        </div>
+        <div style="height:20px;"></div>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <div class="footer-bar-inner"><span class="total-label">Giá dự kiến</span><span class="total-val" style="font-size:14px;color:var(--gray-mid);font-weight:600;">Theo thoả thuận</span></div>
+      <button class="btn-primary" onclick="showScreen('screen-confirm')">Tiếp theo</button>
+    </div>
+  </div>
+
+  <!-- ═══ CONFIRM ═══ -->
+  <div class="screen" id="screen-confirm">
+    <div class="sub-header">
+      <div class="back-btn" onclick="goBack()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></div>
+      <div class="sub-title">XÁC NHẬN ĐƠN</div>
+    </div>
+    <div class="scroll-content">
+      <div class="confirm-summary">
+        <div class="confirm-row"><span class="confirm-key">Dịch vụ</span><span class="confirm-val" id="confirm-svc">Dọn dẹp nhà</span></div>
+        <div class="confirm-row"><span class="confirm-key">Địa chỉ</span><span class="confirm-val">RMIT University, Q.7</span></div>
+        <div class="confirm-row"><span class="confirm-key">Ngày giờ</span><span class="confirm-val" id="confirm-datetime">T2, 20/04 · 14:00</span></div>
+        <div class="confirm-row"><span class="confirm-key">Thời lượng</span><span class="confirm-val" id="confirm-duration">3 giờ</span></div>
+        <div class="confirm-row"><span class="confirm-key">Tasker Premium</span><span class="confirm-val" id="confirm-premium">Không</span></div>
+        <div class="confirm-row" style="border-bottom:none;"><span class="confirm-key" style="font-weight:700;color:var(--text-dark);font-size:14px;">Tổng tiền</span><span class="confirm-val" style="color:var(--orange);font-size:16px;font-family:var(--font-display);" id="confirm-total">196,000 đ</span></div>
+      </div>
+      <div style="padding:16px 20px;">
+        <div style="font-size:14px;font-weight:700;color:var(--text-dark);margin-bottom:12px;">Thanh toán</div>
+        <div class="toggle-row" style="background:var(--gray-bg);border-color:transparent;margin-bottom:0;">
+          <div class="toggle-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+          <span class="toggle-label">Tiền mặt khi hoàn thành</span>
+          <span style="color:var(--orange);font-weight:600;font-size:13px;">Đổi</span>
+        </div>
+        <div style="margin-top:16px;">
+          <div style="font-size:14px;font-weight:700;color:var(--text-dark);margin-bottom:12px;">Mã giảm giá</div>
+          <div style="display:flex;gap:10px;">
+            <input class="form-input" style="flex:1;" placeholder="Nhập mã DEAL..." />
+            <button style="background:var(--navy);color:white;border:none;border-radius:10px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer;">Áp dụng</button>
+          </div>
+        </div>
+      </div>
+      <div style="height:20px;"></div>
+    </div>
+    <div class="footer-bar">
+      <div class="footer-bar-inner"><span class="total-label">Thanh toán</span><span class="total-val" id="confirm-footer-total">196,000 đ</span></div>
+      <button class="btn-primary" onclick="showScreen('screen-success')">Xác nhận đặt lịch</button>
+    </div>
+  </div>
+
+  <!-- ═══ SUCCESS ═══ -->
+  <div class="screen" id="screen-success">
+    <div style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+      <div class="sub-header"><div style="width:32px;"></div><div class="sub-title" style="flex:1;text-align:center;">ĐẶT LỊCH THÀNH CÔNG</div><div style="width:32px;"></div></div>
+      <div class="success-screen">
+        <div class="success-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <div class="success-title">THÀNH CÔNG!</div>
+        <div class="success-sub">Yêu cầu đã ghi nhận.<br>DEAL AI đang tìm Tasker phù hợp nhất.</div>
+        <div style="background:var(--gray-bg);border-radius:14px;padding:16px 20px;margin-top:24px;width:100%;">
+          <div class="confirm-row"><span class="confirm-key">Mã đơn</span><span class="confirm-val" style="color:var(--orange);">#DL20260417</span></div>
+          <div class="confirm-row" style="border-bottom:none;"><span class="confirm-key">Thời gian dự kiến</span><span class="confirm-val">T2, 20/04 · 14:00</span></div>
+        </div>
+        <button class="btn-primary" style="margin-top:24px;width:100%;" onclick="showScreen('screen-home')">Về trang chủ</button>
+        <div class="see-all" style="margin-top:14px;" onclick="showScreen('screen-activity')">Xem hoạt động của tôi ›</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ACTIVITY ═══ -->
+  <div class="screen" id="screen-activity">
+    <div class="sub-header"><div style="font-size:22px;font-weight:900;color:white;font-family:var(--font-display);letter-spacing:0.06em;padding-left:4px;">HOẠT ĐỘNG</div></div>
+    <div class="activity-tabs">
+      <div class="act-tab active" onclick="switchTab(this)">Tất cả</div>
+      <div class="act-tab" onclick="switchTab(this)">Sắp tới</div>
+      <div class="act-tab" onclick="switchTab(this)">Hoàn thành</div>
+    </div>
+    <div class="scroll-content">
+      <div class="activity-list">
+        <div class="act-card" onclick="showScreen('screen-confirm')">
+          <div class="act-card-top"><span class="act-service"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Dọn dẹp nhà – 3h</span><span class="act-status upcoming">Sắp tới</span></div>
+          <div class="act-date"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>T2, 20/04/2026 · 14:00 | RMIT University</div>
+          <div class="act-price">196,000 đ</div>
+        </div>
+        <div class="act-card">
+          <div class="act-card-top"><span class="act-service"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Sửa điện</span><span class="act-status done">Hoàn thành</span></div>
+          <div class="act-date"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>T5, 10/04/2026 · 09:00 | RMIT University</div>
+          <div class="act-price">Theo thoả thuận</div>
+        </div>
+        <div class="act-card">
+          <div class="act-card-top"><span class="act-service"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Chuyển nhà</span><span class="act-status done">Hoàn thành</span></div>
+          <div class="act-date"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>T7, 05/04/2026 · 08:00 | Quận 7</div>
+          <div class="act-price">450,000 đ</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="switchNav(this);showScreen('screen-home')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><span class="nav-label">Trang chủ</span></div>
+      <div class="nav-item active"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></div><span class="nav-label">Hoạt động</span></div>
+      <div class="nav-item" onclick="switchNav(this);showScreen('screen-community')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="nav-label">Cộng đồng</span></div>
+      <div class="nav-item" onclick="switchNav(this);showScreen('screen-account')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span class="nav-label">Tài khoản</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ COMMUNITY ═══ -->
+  <div class="screen" id="screen-community">
+    <div class="sub-header">
+      <div style="font-size:22px;font-weight:900;color:white;font-family:var(--font-display);padding-left:4px;">CỘNG ĐỒNG</div>
+      <div style="margin-left:auto;"><div class="back-btn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div>
+    </div>
+    <div class="scroll-content">
+      <div style="padding:16px 16px 0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;">
+        <div style="flex-shrink:0;background:var(--navy);color:white;font-size:12px;font-weight:700;padding:6px 14px;border-radius:20px;cursor:pointer;">Tất cả</div>
+        <div style="flex-shrink:0;background:var(--gray-bg);color:var(--text-dark);font-size:12px;font-weight:600;padding:6px 14px;border-radius:20px;cursor:pointer;">Tìm thợ</div>
+        <div style="flex-shrink:0;background:var(--gray-bg);color:var(--text-dark);font-size:12px;font-weight:600;padding:6px 14px;border-radius:20px;cursor:pointer;">Thành quả</div>
+        <div style="flex-shrink:0;background:var(--gray-bg);color:var(--text-dark);font-size:12px;font-weight:600;padding:6px 14px;border-radius:20px;cursor:pointer;">Hỏi đáp</div>
+      </div>
+      <div style="padding:14px 16px;">
+        <div class="community-post">
+          <div class="post-header"><div class="post-avatar">NL</div><div><div class="post-author">Ngọc Linh – SME</div><div class="post-time">5 phút trước</div></div><div class="post-type-badge gig">Tìm thợ</div></div>
+          <div class="post-content">Cần 3 bạn bốc vác hàng điện tử ngày mai 7h sáng, kho Quận 7. Hàng nhẹ, dễ bốc. Có xe nâng hỗ trợ. Ưu tiên bạn có kinh nghiệm kho bãi.</div>
+          <div class="post-footer"><div class="post-action"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>12</div><div class="post-action"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>4</div><div class="post-tag">90k/h · 4h · Q7</div></div>
+        </div>
+        <div class="community-post">
+          <div class="post-header"><div class="post-avatar" style="background:linear-gradient(135deg,#38a169,#2d7a57)">MT</div><div><div class="post-author">Minh Tuấn – Tasker Pro</div><div class="post-time">1 giờ trước</div></div><div class="post-type-badge showcase">Thành quả</div></div>
+          <div class="post-content">Vừa hoàn thành sơn lại 3 phòng ngủ cho gia đình ở Q.Bình Thạnh. Dùng sơn nước Dulux cao cấp, thi công 2 ngày. Khách hàng hài lòng 5 sao!</div>
+          <div class="post-footer"><div class="post-action"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>28</div><div class="post-action"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>7</div><div class="post-tag">242 đơn hoàn thành</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;">
+          <div style="background:var(--gray-bg);border-radius:14px;padding:16px;text-align:center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 6px;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><div style="font-size:14px;font-weight:700;color:var(--navy);font-family:var(--font-display);">12,400+</div><div style="font-size:11px;color:var(--gray-mid);">Tasker hoạt động</div></div>
+          <div style="background:var(--gray-bg);border-radius:14px;padding:16px;text-align:center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 6px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><div style="font-size:14px;font-weight:700;color:var(--navy);font-family:var(--font-display);">4.8/5</div><div style="font-size:11px;color:var(--gray-mid);">Đánh giá trung bình</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="switchNav(this);showScreen('screen-home')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><span class="nav-label">Trang chủ</span></div>
+      <div class="nav-item" onclick="switchNav(this);showScreen('screen-activity')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></div><span class="nav-label">Hoạt động</span></div>
+      <div class="nav-item active"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="nav-label">Cộng đồng</span></div>
+      <div class="nav-item" onclick="switchNav(this);showScreen('screen-account')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span class="nav-label">Tài khoản</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ ACCOUNT ═══ -->
+  <div class="screen" id="screen-account">
+    <div class="scroll-content">
+      <div class="account-header">
+        <div class="account-avatar">TL</div>
+        <div class="account-name">Tâm Lê</div>
+        <div class="account-phone">+84 909 123 456</div>
+        <div class="account-stats">
+          <div class="account-stat"><div class="stat-val">0 đ</div><div class="stat-lab">Số dư</div></div>
+          <div class="account-stat"><div class="stat-val">111</div><div class="stat-lab">DPoints</div></div>
+          <div class="account-stat"><div class="stat-val">3</div><div class="stat-lab">Đơn hàng</div></div>
+        </div>
+      </div>
+      <div class="menu-list">
+        <div class="menu-item"><div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><span class="menu-text">Địa chỉ của tôi</span><div class="menu-arr"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+        <div class="menu-item"><div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div><span class="menu-text">Thanh toán</span><div class="menu-arr"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+        <div class="menu-item"><div class="menu-ico orange"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><span class="menu-text">Chớp "Deal" – 111 DPoints</span><div class="menu-arr"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+        <div class="menu-item"><div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="menu-text">Giới thiệu bạn bè</span><div class="menu-arr"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+        <div class="menu-item"><div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><span class="menu-text">Thông báo</span><div class="menu-arr"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+        <div class="menu-item"><div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><span class="menu-text">Bảo mật</span><div class="menu-arr"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+        <div class="menu-item"><div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><span class="menu-text">Trợ giúp & Hỗ trợ</span><div class="menu-arr"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+        <div class="menu-item" style="padding-bottom:20px;"><div class="menu-ico red"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div><span class="menu-text red">Đăng xuất</span></div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="switchNav(this);showScreen('screen-home')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><span class="nav-label">Trang chủ</span></div>
+      <div class="nav-item" onclick="switchNav(this);showScreen('screen-activity')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></div><span class="nav-label">Hoạt động</span></div>
+      <div class="nav-item" onclick="switchNav(this);showScreen('screen-community')"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="nav-label">Cộng đồng</span></div>
+      <div class="nav-item active"><div class="nav-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span class="nav-label">Tài khoản</span></div>
+    </div>
+  </div>
+
+  <!-- ═══ MESSAGES ═══ -->
+  <div class="screen" id="screen-messages">
+    <div class="sub-header">
+      <div class="back-btn" onclick="showScreen('screen-home')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></div>
+      <div class="sub-title">TIN NHẮN</div>
+      <div style="margin-left:auto;"><div class="back-btn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div>
+    </div>
+    <div class="scroll-content">
+      <div class="msg-list">
+        <div class="msg-divider">Ghim</div>
+        <div class="msg-item" onclick="showScreen('screen-chat')">
+          <div class="msg-avatar ai">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1M12 3v4"/><circle cx="9" cy="16" r="1" fill="white"/><circle cx="15" cy="16" r="1" fill="white"/></svg>
+            <div class="online-dot"></div>
+          </div>
+          <div class="msg-body">
+            <div class="msg-name">AI Dealer <span class="pin-badge">PINNED</span></div>
+            <div class="msg-preview">Tôi cần 3 bạn bốc vác ngày mai ở Quận 7...</div>
+          </div>
+          <div class="msg-meta"><div class="msg-time">Vừa xong</div><div class="msg-unread">2</div></div>
+        </div>
+        <div class="msg-divider" style="margin-top:4px;">Tin nhắn</div>
+        <div class="msg-item">
+          <div class="msg-avatar user1">MT</div>
+          <div class="msg-body"><div class="msg-name">Minh Tuấn · Tasker</div><div class="msg-preview">Dạ em sẽ có mặt đúng 14:00 ạ, anh/chị cứ yên tâm</div></div>
+          <div class="msg-meta"><div class="msg-time">14:32</div></div>
+        </div>
+        <div class="msg-item">
+          <div class="msg-avatar user2">HN</div>
+          <div class="msg-body"><div class="msg-name">Hoàng Nam · Tasker</div><div class="msg-preview">Dịch vụ điều hoà của bạn đã hoàn thành. Cảm ơn!</div></div>
+          <div class="msg-meta"><div class="msg-time">Hôm qua</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CHAT ═══ -->
+  <div class="screen" id="screen-chat">
+    <div class="chat-header">
+      <div class="back-btn" onclick="showScreen('screen-messages')"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></div>
+      <div class="chat-avatar"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1M12 3v4"/><circle cx="9" cy="16" r="1" fill="var(--orange)"/><circle cx="15" cy="16" r="1" fill="var(--orange)"/></svg></div>
+      <div class="chat-info"><div class="chat-name">AI Dealer</div><div class="chat-status"><div class="online-dot-sm"></div>Luôn trực tuyến · Trả lời ngay</div></div>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="bubble-wrap">
+        <div class="bubble-avatar ai-av"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1M12 3v4"/><circle cx="9" cy="16" r="1" fill="var(--orange)"/><circle cx="15" cy="16" r="1" fill="var(--orange)"/></svg></div>
+        <div>
+          <div class="bubble ai">Xin chào Tâm! Tôi là AI Dealer. Bạn cần hỗ trợ dịch vụ gì hôm nay? Hãy mô tả nhu cầu và tôi sẽ báo giá ngay.</div>
+          <div class="bubble-time">09:15</div>
+        </div>
+      </div>
+      <div class="bubble-wrap user">
+        <div class="bubble-avatar user-av">TL</div>
+        <div><div class="bubble user">Tôi cần 3 bạn bốc vác ngày mai ở Quận 7, hàng dễ vỡ</div><div class="bubble-time">09:16</div></div>
+      </div>
+      <div class="bubble-wrap">
+        <div class="bubble-avatar ai-av"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1M12 3v4"/><circle cx="9" cy="16" r="1" fill="var(--orange)"/><circle cx="15" cy="16" r="1" fill="var(--orange)"/></svg></div>
+        <div>
+          <div class="bubble ai">Đã phân tích yêu cầu của bạn. Đây là báo giá cho 3 nhân công bốc vác chuyên dụng hàng dễ vỡ tại Quận 7:
+            <div class="service-card-bubble" onclick="showScreen('screen-booking-repair')">
+              <div class="sc-title">Bốc vác chuyên dụng · 3 người · Q.7</div>
+              <div class="sc-detail">Ngày mai, 07:00 sáng · Hàng dễ vỡ (+hệ số cẩn thận x1.15)</div>
+              <div class="sc-price">810,000 đ</div>
+              <div style="font-size:11px;color:var(--gray-mid);margin-top:4px;">3 người × 90k/h × 3h × x1.0 (tiêu chuẩn)</div>
+              <button class="sc-btn" onclick="event.stopPropagation();showScreen('screen-booking-repair')">Xác nhận đặt ngay</button>
+            </div>
+          </div>
+          <div class="bubble-time">09:16</div>
+        </div>
+      </div>
+    </div>
+    <div class="chat-input-bar">
+      <input class="chat-input" id="chatInput" placeholder="Mô tả nhu cầu của bạn..." onkeydown="if(event.key==='Enter')sendChat()"/>
+      <div class="chat-send" onclick="sendChat()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+    </div>
+  </div>
+
+  <!-- ═══ ADDRESS MODAL ═══ -->
+  <div class="modal-overlay" id="addressModal" onclick="closeAddressModal(event)">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Chọn địa chỉ</div>
+      <div class="addr-option" onclick="selectAddress('RMIT University','702 Nguyễn Văn Linh, Quận 7, TP. HCM')"><div class="addr-dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div><div class="addr-name">RMIT University</div><div class="addr-detail">702 Nguyễn Văn Linh, Quận 7, TP. HCM</div></div><div class="addr-check"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div></div>
+      <div class="addr-option" onclick="selectAddress('Nhà riêng','45 Đường Lê Văn Lương, Quận 7, TP. HCM')"><div class="addr-dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="addr-name">Nhà riêng</div><div class="addr-detail">45 Đường Lê Văn Lương, Quận 7, TP. HCM</div></div></div>
+      <div class="addr-option" onclick="selectAddress('Văn phòng','Lầu 8, Tòa nhà Vincom, Quận 1, TP. HCM')"><div class="addr-dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div><div><div class="addr-name">Văn phòng</div><div class="addr-detail">Lầu 8, Tòa nhà Vincom, Quận 1, TP. HCM</div></div></div>
+      <div class="addr-option" onclick="document.getElementById('addressModal').classList.remove('active')"><div class="addr-dot" style="background:var(--orange);"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div><div><div class="addr-name" style="color:var(--orange);">Thêm địa chỉ mới</div><div class="addr-detail">Chọn trên bản đồ hoặc nhập thủ công</div></div></div>
+    </div>
+  </div>
+
+  <!-- ═══ TIME MODAL ═══ -->
+  <div class="modal-overlay" id="timeModal" onclick="closeTimeModal(event)">
+    <div class="time-modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title">Chọn giờ làm việc</div>
+      <div style="font-size:12px;color:var(--gray-mid);margin-bottom:4px;">Giờ cao điểm (sau 18h, cuối tuần) có phụ phí +30%</div>
+      <div class="time-grid" id="timeGrid"></div>
+      <button class="btn-primary btn-navy" style="margin-top:16px;" onclick="document.getElementById('timeModal').classList.remove('active')">Xác nhận</button>
+    </div>
+  </div>
+
+</div><!-- end phone-shell -->
+<script>
+// ─── ICONS ───
+const ICONS = {
+  home: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+  wrench: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+  hammer: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/></svg>`,
+  truck: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
+  utensils: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>`,
+  package: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
+  heart: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+  users: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/><circle cx="17" cy="15" r="3"/><path d="M22 20a5 5 0 0 0-5-5"/></svg>`,
+  zap: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  wind: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>`,
+  key: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>`,
+  layers: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+  flame: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
+  anchor: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></svg>`,
+  scissors: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>`,
+  settings: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+  megaphone: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>`,
+  star: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  camera: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 0 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+  stethoscope: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="3"/><path d="M11 2a9 9 0 0 0-9 9 9 9 0 0 0 5.66 8.3"/><path d="M17.66 19.3A9 9 0 0 0 20 11a9 9 0 0 0-9-9"/><circle cx="19" cy="19" r="3"/></svg>`,
+  paw: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="20" cy="13" r="2"/><circle cx="4" cy="13" r="2"/><path d="M11 16c0 3.87-2 6-4 8 2-1 5.34-2 6-5 .66 3 4 4 6 5-2-2-4-4.13-4-8a5 5 0 0 0-4 0z"/></svg>`,
+  chef: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>`,
+  baby: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="5"/><path d="M3 21v-2a7 7 0 0 1 7-7h4a7 7 0 0 1 7 7v2"/><path d="M9 10.5s1 1.5 3 1.5 3-1.5 3-1.5"/></svg>`,
+  box: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>`,
+  activity: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+  chevronRight: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>`,
+  wood: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 6v12M7 6v12M17 6v12"/></svg>`,
+  clipboard: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>`,
+  wash: `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="18" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><circle cx="12" cy="13" r="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="9" y1="6" x2="9.01" y2="6"/></svg>`,
+};
+
+// ─── CATEGORY DATA (no "Dọn Dẹp Gói Tháng") ───
+const categoryData = [
+  { id:0, iconKey:'home', title:'Không Gian & Đời Sống', desc:'Việc nhà, nấu ăn, chăm sóc sinh hoạt hàng ngày', baseRate:70000, jobs:[
+    { iconKey:'home', name:'Dọn dẹp nhà theo giờ', hint:'Vệ sinh nhà cửa chuyên nghiệp', type:'cleaning', baseRate:70000, priceLabel:'60k–80k/h' },
+    { iconKey:'layers', name:'Tổng vệ sinh sau xây dựng', hint:'Làm sạch sau thi công, cải tạo', type:'cleaning', baseRate:80000, priceLabel:'80k/h' },
+    { iconKey:'wash', name:'Giặt rèm / sofa', hint:'Vệ sinh đệm ghế, rèm cửa', type:'cleaning', baseRate:75000, priceLabel:'75k/h' },
+    { iconKey:'baby', name:'Trông trẻ ngắn hạn', hint:'Theo ca, linh hoạt thời gian', type:'repair', baseRate:90000, priceLabel:'80k–100k/h' },
+    { iconKey:'chef', name:'Nấu ăn cho tiệc gia đình', hint:'Nấu cỗ, tiệc nhỏ tại nhà', type:'repair', baseRate:90000, priceLabel:'80k–100k/h' },
+    { iconKey:'paw', name:'Dắt chó đi dạo & tắm rửa', hint:'Chăm sóc thú cưng tại nhà', type:'repair', baseRate:80000, priceLabel:'80k/h' },
+  ]},
+  { id:1, iconKey:'wrench', title:'Bảo Trì & Sửa Chữa', desc:'Thợ kỹ thuật cho mọi sự cố trong nhà', baseRate:175000, jobs:[
+    { iconKey:'zap', name:'Sửa chập điện, rò rỉ ống nước', hint:'Thông tắc vệ sinh, xử lý rò rỉ', type:'repair', baseRate:175000, priceLabel:'150k–200k/h' },
+    { iconKey:'wind', name:'Vệ sinh & sửa điều hòa', hint:'Máy giặt, tủ lạnh, thiết bị điện', type:'repair', baseRate:175000, priceLabel:'Khảo sát báo giá' },
+    { iconKey:'hammer', name:'Thợ mộc sửa bàn ghế', hint:'Sửa chữa đồ gỗ, nội thất', type:'repair', baseRate:175000, priceLabel:'150k–250k/h' },
+    { iconKey:'key', name:'Thợ nhôm kính, sửa khóa', hint:'Sửa khóa cửa, khóa két, nhôm kính', type:'repair', baseRate:175000, priceLabel:'150k–200k/h' },
+  ]},
+  { id:2, iconKey:'hammer', title:'Thi Công & Cơ Khí', desc:'Thợ xây dựng và gia công cơ khí chuyên nghiệp', baseRate:90000, jobs:[
+    { iconKey:'layers', name:'Thợ xây dựng, ốp lát, sơn bả', hint:'Xây dựng dân dụng, hoàn thiện', type:'repair', baseRate:90000, priceLabel:'80k–100k/h' },
+    { iconKey:'hammer', name:'Thợ đập phá & tháo dỡ', hint:'Phá dỡ công trình cũ', type:'repair', baseRate:60000, priceLabel:'50k–70k/h' },
+    { iconKey:'settings', name:'Phụ hồ công trình', hint:'Hỗ trợ công trình xây dựng', type:'repair', baseRate:60000, priceLabel:'350k–450k/ngày' },
+    { iconKey:'flame', name:'Thợ hàn xì, thép nghệ thuật', hint:'Hàn sắt, hàn inox, cơ khí', type:'repair', baseRate:125000, priceLabel:'100k–150k/h' },
+  ]},
+  { id:3, iconKey:'truck', title:'Vận Tải & Hậu Cần', desc:'Dịch vụ vận chuyển và hỗ trợ logistics', baseRate:90000, jobs:[
+    { iconKey:'box', name:'Nhân viên đóng gói hàng hóa', hint:'Đóng gói theo đơn hàng', type:'repair', baseRate:40000, priceLabel:'30k–50k/h' },
+    { iconKey:'anchor', name:'Bốc vác & kiểm kho thời vụ', hint:'Bốc vác lô hàng, hỗ trợ kho', type:'repair', baseRate:90000, priceLabel:'80k–100k/h' },
+    { iconKey:'home', name:'Chuyển nhà trọn gói', hint:'Dịch vụ chuyển nhà chuyên nghiệp', type:'repair', baseRate:0, priceLabel:'Theo chuyến + KM' },
+    { iconKey:'truck', name:'Xe ba gác / xe tải kèm bốc vác', hint:'Thuê xe kèm nhân công', type:'repair', baseRate:0, priceLabel:'Theo tải trọng' },
+  ]},
+  { id:4, iconKey:'utensils', title:'F&B & Sự Kiện', desc:'Nhân sự cho nhà hàng, quán ăn và sự kiện', baseRate:35000, jobs:[
+    { iconKey:'clipboard', name:'Phục vụ bàn theo ca', hint:'Nhân viên bàn, thu ngân', type:'repair', baseRate:35000, priceLabel:'25k–40k/h' },
+    { iconKey:'chef', name:'Phụ bếp, rửa bát', hint:'Hỗ trợ bếp quán ăn nhà hàng', type:'repair', baseRate:35000, priceLabel:'25k–40k/h' },
+    { iconKey:'megaphone', name:'Phát tờ rơi, treo băng rôn', hint:'Quảng bá marketing thực địa', type:'repair', baseRate:50000, priceLabel:'40k–60k/h' },
+    { iconKey:'star', name:'Nhân viên setup sự kiện', hint:'Trang trí, setup, dọn dẹp sau sự kiện', type:'repair', baseRate:50000, priceLabel:'40k–60k/h' },
+    { iconKey:'camera', name:'PG / PB sự kiện & khuyến mãi', hint:'Tiếp thị, giới thiệu sản phẩm', type:'repair', baseRate:180000, priceLabel:'120k–250k/h' },
+  ]},
+  { id:5, iconKey:'package', title:'Gia Công & Sản Xuất', desc:'Nhân công gia công, sản xuất bán thời gian', baseRate:30000, jobs:[
+    { iconKey:'scissors', name:'Cắt chỉ, xếp hộp, dán tem', hint:'Gia công đơn giản tại xưởng', type:'repair', baseRate:30000, priceLabel:'25k–35k/h' },
+    { iconKey:'layers', name:'Thợ may gia công', hint:'May đồ gia công theo đơn', type:'repair', baseRate:50000, priceLabel:'40k–60k/h' },
+    { iconKey:'wood', name:'Thợ mộc phụ xưởng', hint:'Phụ xưởng mộc, đóng đồ', type:'repair', baseRate:50000, priceLabel:'40k–60k/h' },
+    { iconKey:'settings', name:'Sản xuất bán thời gian', hint:'Lắp ráp, kiểm tra chất lượng', type:'repair', baseRate:35000, priceLabel:'25k–40k/h' },
+  ]},
+  { id:6, iconKey:'heart', title:'Wellness Office', desc:'Dịch vụ chăm sóc sức khỏe tại nơi làm việc', baseRate:150000, jobs:[
+    { iconKey:'activity', name:'Massage thư giãn văn phòng', hint:'Liệu trình 30-60 phút tại chỗ', type:'repair', baseRate:150000, priceLabel:'150k/h' },
+    { iconKey:'heart', name:'Yoga & thiền tại văn phòng', hint:'Huấn luyện viên đến tận nơi', type:'repair', baseRate:200000, priceLabel:'150k–200k/h' },
+    { iconKey:'home', name:'Vệ sinh văn phòng theo ca', hint:'Dọn vệ sinh ca sáng/tối', type:'cleaning', baseRate:70000, priceLabel:'60k–80k/h' },
+  ]},
+  { id:7, iconKey:'users', title:'Trông Trẻ & Chăm Sóc', desc:'Dịch vụ chăm sóc người thân tại nhà', baseRate:90000, jobs:[
+    { iconKey:'baby', name:'Trông trẻ sơ sinh', hint:'Chăm sóc bé 0-12 tháng tại nhà', type:'repair', baseRate:90000, priceLabel:'80k–100k/h' },
+    { iconKey:'users', name:'Chăm sóc người cao tuổi', hint:'Hỗ trợ sinh hoạt hàng ngày', type:'repair', baseRate:105000, priceLabel:'90k–120k/h' },
+    { iconKey:'stethoscope', name:'Chăm sóc người bệnh', hint:'Hộ lý, chăm sóc sau phẫu thuật', type:'repair', baseRate:105000, priceLabel:'500k–700k/ngày' },
+    { iconKey:'paw', name:'Trông thú cưng', hint:'Giữ thú cưng khi bạn đi vắng', type:'repair', baseRate:80000, priceLabel:'80k/h' },
+  ]},
+];
+
+// ─── PRICING STATE ───
+const pricingState = {
+  baseRate: 70000, hours: 3, urgencyMult: 1.0, peakMult: 1.0,
+  isPremium: false, addonCooking: false, addonIroning: false, hasPet: false
+};
+
+// ─── PRICING ───
+function calcPrice() {
+  const scale = pricingState.hours >= 4 ? 0.85 : pricingState.hours >= 3 ? 0.92 : 0.96;
+  let sub = pricingState.baseRate * pricingState.hours * scale * pricingState.urgencyMult * pricingState.peakMult;
+  if (pricingState.isPremium) sub *= 1.2;
+  let addons = 0;
+  if (pricingState.addonCooking) addons += 50000;
+  if (pricingState.addonIroning) addons += 30000;
+  if (pricingState.hasPet) addons += 20000;
+  return Math.round((sub + addons) / 1000) * 1000;
+}
+
+function fmt(n) { return n.toLocaleString('vi-VN') + ' đ'; }
+
+function renderPriceBreakdown() {
+  const total = calcPrice();
+  const scale = pricingState.hours >= 4 ? 0.85 : pricingState.hours >= 3 ? 0.92 : 0.96;
+  let rows = '';
+  rows += `<div class="breakdown-row"><span class="breakdown-key">Đơn giá cơ bản</span><span class="breakdown-val">${fmt(pricingState.baseRate)}/h</span></div>`;
+  rows += `<div class="breakdown-row"><span class="breakdown-key">Số giờ · Giảm quy mô</span><span class="breakdown-val">${pricingState.hours}h ${scale<1?'<span class="breakdown-multiplier">-'+Math.round((1-scale)*100)+'%</span>':''}</span></div>`;
+  if (pricingState.urgencyMult > 1) rows += `<div class="breakdown-row"><span class="breakdown-key">Hệ số khẩn cấp</span><span class="breakdown-multiplier">x${pricingState.urgencyMult.toFixed(1)}</span></div>`;
+  if (pricingState.peakMult > 1) rows += `<div class="breakdown-row"><span class="breakdown-key">Phụ phí cao điểm</span><span class="breakdown-multiplier">x${pricingState.peakMult.toFixed(1)}</span></div>`;
+  if (pricingState.isPremium) rows += `<div class="breakdown-row"><span class="breakdown-key">Tasker Premium</span><span class="breakdown-multiplier">+20%</span></div>`;
+  if (pricingState.addonCooking) rows += `<div class="breakdown-row"><span class="breakdown-key">Thêm: Nấu ăn</span><span class="breakdown-val">+50,000 đ</span></div>`;
+  if (pricingState.addonIroning) rows += `<div class="breakdown-row"><span class="breakdown-key">Thêm: Ủi đồ</span><span class="breakdown-val">+30,000 đ</span></div>`;
+  if (pricingState.hasPet) rows += `<div class="breakdown-row"><span class="breakdown-key">Phụ phí vật nuôi</span><span class="breakdown-val">+20,000 đ</span></div>`;
+  rows += `<div class="breakdown-total-row"><span class="breakdown-total-key">Tổng cộng</span><span class="breakdown-total-val">${fmt(total)}</span></div>`;
+  const el = document.getElementById('priceBreakdown');
+  if (el) el.innerHTML = rows;
+  const ct = document.getElementById('cleaningTotal');
+  if (ct) ct.textContent = fmt(total);
+  const cft = document.getElementById('confirm-footer-total');
+  if (cft) cft.textContent = fmt(total);
+  const ctt = document.getElementById('confirm-total');
+  if (ctt) ctt.textContent = fmt(total);
+}
+
+// ─── DATE PICKER ───
+const DAYS = ['CN','T2','T3','T4','T5','T6','T7'];
+function buildDateRow(containerId, defaultOffset, isClean) {
+  const today = new Date(2026, 3, 17);
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + i);
+    const dow = d.getDay();
+    const isPeak = dow === 0 || dow === 6;
+    const pill = document.createElement('div');
+    pill.className = 'date-pill' + (i === defaultOffset ? ' selected' : '') + (isPeak ? ' peak' : '');
+    pill.dataset.offset = i;
+    pill.dataset.peak = isPeak ? '1' : '0';
+    pill.dataset.dow = dow;
+    pill.dataset.date = d.getDate();
+    pill.innerHTML = `<div class="date-day">${DAYS[dow]}</div><div class="date-num">${d.getDate()}</div>${i===0?'<div class="peak-dot" style="background:#48bb78"></div>':isPeak?'<div class="peak-dot"></div>':''}`;
+    pill.onclick = () => {
+      container.querySelectorAll('.date-pill').forEach(p => p.classList.remove('selected'));
+      pill.classList.add('selected');
+      if (isClean) {
+        pricingState.peakMult = isPeak ? 1.3 : 1.0;
+        renderPriceBreakdown();
+        updateConfirmDateTime(containerId, document.getElementById('cleaningTimeVal').textContent);
+      }
+    };
+    container.appendChild(pill);
+  }
+}
+
+function updateConfirmDateTime(dateRowId, timeStr) {
+  const sel = document.querySelector('#'+dateRowId+' .date-pill.selected');
+  if (!sel) return;
+  const dow = parseInt(sel.dataset.dow);
+  const date = parseInt(sel.dataset.date);
+  const el = document.getElementById('confirm-datetime');
+  if (el) el.textContent = `${DAYS[dow]}, ${date}/04 · ${timeStr}`;
+}
+
+// ─── TIME PICKER ───
+let activeTimePicker = 'cleaning';
+function openTimePicker(type) {
+  activeTimePicker = type;
+  const currentVal = document.getElementById(type==='cleaning'?'cleaningTimeVal':'repairTimeVal').textContent;
+  const times = ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00','22:00'];
+  const grid = document.getElementById('timeGrid');
+  grid.innerHTML = '';
+  times.forEach(t => {
+    const h = parseInt(t);
+    const isPeak = h >= 18;
+    const slot = document.createElement('div');
+    slot.className = 'time-slot' + (t === currentVal ? ' selected' : '') + (isPeak ? ' peak' : '');
+    slot.textContent = t;
+    slot.onclick = () => {
+      grid.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+      slot.classList.add('selected');
+      const valEl = document.getElementById(activeTimePicker==='cleaning'?'cleaningTimeVal':'repairTimeVal');
+      if (valEl) valEl.textContent = t;
+      if (activeTimePicker === 'cleaning') {
+        const selDate = document.querySelector('#cleaningDateRow .date-pill.selected');
+        const isPeakDate = selDate ? selDate.dataset.peak === '1' : false;
+        pricingState.peakMult = (h >= 20 || isPeakDate) ? 1.3 : 1.0;
+        renderPriceBreakdown();
+        updateConfirmDateTime('cleaningDateRow', t);
+      }
+    };
+    grid.appendChild(slot);
+  });
+  document.getElementById('timeModal').classList.add('active');
+}
+
+function closeTimeModal(e) {
+  if (!e || e.target === document.getElementById('timeModal')) {
+    document.getElementById('timeModal').classList.remove('active');
+  }
+}
+
+// ─── ADDRESS MODAL ───
+function openAddressModal() { document.getElementById('addressModal').classList.add('active'); }
+function closeAddressModal(e) {
+  if (!e || e.target === document.getElementById('addressModal')) {
+    document.getElementById('addressModal').classList.remove('active');
+  }
+}
+function selectAddress(name, detail) {
+  const n = document.getElementById('selectedAddr');
+  const d = document.getElementById('selectedAddrDetail');
+  if (n) n.textContent = name;
+  if (d) d.textContent = detail;
+  document.getElementById('addressModal').classList.remove('active');
+}
+
+// ─── BOOKING INTERACTIONS ───
+function selectDuration(el, label, hours) {
+  el.closest('.duration-options').querySelectorAll('.duration-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  pricingState.hours = hours;
+  const cd = document.getElementById('confirm-duration');
+  if (cd) cd.textContent = label;
+  renderPriceBreakdown();
+}
+function selectRepairUrgency(el) {
+  el.closest('.duration-options').querySelectorAll('.duration-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function togglePremium() {
+  const sw = document.getElementById('premiumToggle');
+  sw.classList.toggle('on');
+  pricingState.isPremium = sw.classList.contains('on');
+  const cp = document.getElementById('confirm-premium');
+  if (cp) cp.textContent = pricingState.isPremium ? 'Có (+20%)' : 'Không';
+  renderPriceBreakdown();
+}
+function toggleAddon(el, key, cost) {
+  el.classList.toggle('selected');
+  pricingState['addon' + key.charAt(0).toUpperCase() + key.slice(1)] = el.classList.contains('selected');
+  renderPriceBreakdown();
+}
+function toggleBookingOption(switchId, stateKey, cost) {
+  const sw = document.getElementById(switchId);
+  if (!sw) return;
+  sw.classList.toggle('on');
+  if (stateKey === 'pet') {
+    pricingState.hasPet = sw.classList.contains('on');
+    renderPriceBreakdown();
+  }
+}
+function toggleSwitch(id) {
+  const sw = document.getElementById(id);
+  if (sw) sw.classList.toggle('on');
+}
+
+// ─── NAVIGATION ───
+let prevScreen = 'screen-home';
+let fromAllServices = false;
+
+function showScreen(id) {
+  const prev = document.querySelector('.screen.active');
+  if (prev) prevScreen = prev.id;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(id);
+  if (target) {
+    target.classList.add('active');
+    const sc = target.querySelector('.scroll-content');
+    if (sc) sc.scrollTop = 0;
+  }
+}
+
+function goBackFromCategory() {
+  if (prevScreen === 'screen-all-services') showScreen('screen-all-services');
+  else showScreen('screen-home');
+}
+
+function goBack() {
+  showScreen(prevScreen || 'screen-home');
+}
+
+function switchTab(el) {
+  document.querySelectorAll('.act-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function switchNav(el) {
+  el.closest('.bottom-nav').querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ─── GRIDS ───
+function buildAllServicesGrid() {
+  const grid = document.getElementById('allSvcGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  categoryData.forEach((cat, idx) => {
+    const item = document.createElement('div');
+    item.className = 'all-svc-item';
+    item.innerHTML = `<div class="all-svc-icon">${ICONS[cat.iconKey]||ICONS.home}</div><div class="all-svc-name">${cat.title}</div><div class="all-svc-count">${cat.jobs.length} dịch vụ</div>`;
+    item.onclick = () => showCategoryDetail(idx);
+    grid.appendChild(item);
+  });
+}
+
+function buildHomeGrid() {
+  const grid = document.getElementById('homeServiceGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  const show = categoryData.slice(0, 8);
+  show.forEach((cat, idx) => {
+    const item = document.createElement('div');
+    item.className = 'svc-item';
+    item.innerHTML = `<div class="svc-icon-wrap">${ICONS[cat.iconKey]||ICONS.home}<span class="svc-new">NEW</span></div><div class="svc-name">${cat.title}</div>`;
+    item.onclick = () => showCategoryDetail(idx);
+    grid.appendChild(item);
+  });
+}
+
+function showCategoryDetail(idx) {
+  const cat = categoryData[idx];
+  if (!cat) return;
+  pricingState.baseRate = cat.baseRate || 70000;
+  document.getElementById('catTitle').textContent = cat.title.toUpperCase();
+  document.getElementById('catDesc').textContent = cat.desc;
+  document.getElementById('catHeroIcon').innerHTML = ICONS[cat.iconKey] || ICONS.home;
+
+  const jobList = document.getElementById('jobList');
+  jobList.innerHTML = '';
+  cat.jobs.forEach(job => {
+    const item = document.createElement('div');
+    item.className = 'job-item';
+    item.innerHTML = `
+      <div class="job-item-icon">${ICONS[job.iconKey]||ICONS.wrench}</div>
+      <div class="job-item-text">
+        <div class="job-item-name">${job.name}</div>
+        <div class="job-item-hint">${job.hint}</div>
+        <div class="job-item-price">${job.priceLabel}</div>
+      </div>
+      <div class="job-item-arr">${ICONS.chevronRight}</div>
+    `;
+    item.onclick = () => openBooking(job);
+    jobList.appendChild(item);
+  });
+  showScreen('screen-category');
+}
+
+function openBooking(job) {
+  pricingState.baseRate = job.baseRate || 70000;
+  pricingState.hours = 3;
+  pricingState.urgencyMult = 1.0;
+  pricingState.peakMult = 1.0;
+  pricingState.isPremium = false;
+  pricingState.addonCooking = false;
+  pricingState.addonIroning = false;
+  pricingState.hasPet = false;
+  const pt = document.getElementById('premiumToggle');
+  if (pt) pt.classList.remove('on');
+  document.querySelectorAll('.addon-item').forEach(a => a.classList.remove('selected'));
+  ['petToggle','taskerToggle','weeklyToggle','repairTaskerToggle'].forEach(id => {
+    const sw = document.getElementById(id);
+    if (sw) sw.classList.remove('on');
+  });
+  const ft = document.getElementById('favoriteToggle');
+  if (ft) ft.classList.add('on');
+  const cs = document.getElementById('confirm-svc');
+  if (cs) cs.textContent = job.name;
+
+  if (job.type === 'cleaning') {
+    const ct = document.getElementById('cleaningTitle');
+    if (ct) ct.textContent = job.name.toUpperCase();
+    document.querySelectorAll('#screen-booking-cleaning .duration-opt').forEach((o,i) => o.classList.toggle('selected', i===1));
+    buildDateRow('cleaningDateRow', 3, true);
+    renderPriceBreakdown();
+    showScreen('screen-booking-cleaning');
+  } else {
+    const rt = document.getElementById('repairTitle');
+    if (rt) rt.textContent = job.name.toUpperCase();
+    const rn = document.getElementById('repairJobName');
+    if (rn) rn.textContent = job.name;
+    const rh = document.getElementById('repairJobHint');
+    if (rh) rh.textContent = job.hint;
+    buildDateRow('repairDateRow', 1, false);
+    showScreen('screen-booking-repair');
+  }
+}
+
+// ─── CHAT ───
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  if (!input) return;
+  const msg = input.value.trim();
+  if (!msg) return;
+  const messages = document.getElementById('chatMessages');
+  const now = new Date();
+  const t = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  const userWrap = document.createElement('div');
+  userWrap.className = 'bubble-wrap user';
+  userWrap.innerHTML = `<div class="bubble-avatar user-av">TL</div><div><div class="bubble user">${msg}</div><div class="bubble-time">${t}</div></div>`;
+  messages.appendChild(userWrap);
+  input.value = '';
+  messages.scrollTop = messages.scrollHeight;
+  setTimeout(() => {
+    const aiWrap = document.createElement('div');
+    aiWrap.className = 'bubble-wrap';
+    aiWrap.innerHTML = `
+      <div class="bubble-avatar ai-av"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1M12 3v4"/><circle cx="9" cy="16" r="1" fill="var(--orange)"/><circle cx="15" cy="16" r="1" fill="var(--orange)"/></svg></div>
+      <div><div class="bubble ai">Đã nhận yêu cầu! Đang tìm Tasker phù hợp nhất cho bạn. Bạn có muốn tôi cung cấp báo giá chi tiết không?</div><div class="bubble-time">${t}</div></div>
+    `;
+    messages.appendChild(aiWrap);
+    messages.scrollTop = messages.scrollHeight;
+  }, 700);
+}
+
+// ─── CLOCK ───
+function updateTime() {
+  const now = new Date();
+  const el = document.querySelector('.status-time');
+  if (el) el.textContent = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+}
+
+// ─── INIT ───
+document.addEventListener('DOMContentLoaded', () => {
+  buildHomeGrid();
+  buildAllServicesGrid();
+  buildDateRow('cleaningDateRow', 3, true);
+  buildDateRow('repairDateRow', 1, false);
+  renderPriceBreakdown();
+  updateTime();
+  setInterval(updateTime, 30000);
+});
+</script>
+</body>
+</html>
